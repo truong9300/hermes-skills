@@ -1,0 +1,2 @@
+# Step 4 only. Everything else uses the standard library + ffmpeg.
+faster-whisper>=1.0.0

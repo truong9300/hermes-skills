@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""makedocx — zero-dep Word .docx generator from markdown stdin.
+Usage: cat report.md | python3 makedocx output.docx "Report Title"
+Supports: # headings, | tables |, **bold**, horizontal rules, paragraphs.
+No python-docx needed — builds raw OOXML in a ZIP."""
+
+import zipfile, xml.sax.saxutils, sys, os
+E = xml.sax.saxutils.escape
+
+def md_to_body(md, title=None):
+    ps = []
+    if title:
+        ps.append(f'<w:p><w:pPr><w:pStyle w:val="Title"/></w:pPr><w:r><w:t>{E(title)}</w:t></w:r></w:p>')
+    from datetime import datetime
+    ps.append(f'<w:p><w:r><w:rPr><w:i/><w:sz w:val="18"/><w:color w:val="808080"/></w:rPr><w:t>{datetime.now():%d/%m/%Y %H:%M}</w:t></w:r></w:p>')
+    lines, i = md.strip().split('\n'), 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s.startswith('### '):
+            ps.append(f'<w:p><w:pPr><w:pStyle w:val="Heading3"/></w:pPr><w:r><w:t>{E(s[4:])}</w:t></w:r></w:p>')
+        elif s.startswith('## '):
+            ps.append(f'<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t>{E(s[3:])}</w:t></w:r></w:p>')
+        elif s.startswith('# '):
+            ps.append(f'<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t>{E(s[2:])}</w:t></w:r></w:p>')
+        elif '|' in s and s.count('|') >= 3:
+            rows = []
+            while i < len(lines) and '|' in lines[i]:
+                if '-' in lines[i] and not any(c.isalpha() for c in lines[i]): i+=1; continue
+                rows.append([c.strip() for c in lines[i].split('|') if c.strip()]); i+=1
+            i -= 1
+            xml_rows = ''.join(
+                f'<w:tr><w:trPr><w:tblHeader/></w:trPr>{"".join(f"<w:tc><w:p><w:r><w:rPr><w:b/></w:rPr><w:t>{E(c)}</w:t></w:r></w:p></w:tc>" for c in row)}</w:tr>' if ri == 0
+                else f'<w:tr>{"".join(f"<w:tc><w:p><w:r><w:t>{E(c)}</w:t></w:r></w:p></w:tc>" for c in row)}</w:tr>'
+                for ri, row in enumerate(rows)
+            )
+            ps.append(f'<w:p><w:r><w:t> </w:t></w:r></w:p><w:tbl><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4"/><w:bottom w:val="single" w:sz="4"/><w:insideH w:val="single" w:sz="4"/></w:tblBorders></w:tblPr>{xml_rows}</w:tbl>')
+        elif s in ('---','***','___'):
+            ps.append('<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:space="1" w:color="auto"/></w:pBdr></w:pPr></w:p>')
+        elif not s:
+            ps.append('<w:p><w:r><w:t xml:space="preserve"> </w:t></w:r></w:p>')
+        else:
+            parts = []
+            for ti, token in enumerate(s.split('**')):
+                if ti % 2 == 1: parts.append(f'<w:r><w:rPr><w:b/></w:rPr><w:t>{E(token)}</w:t></w:r>')
+                elif token: parts.append(f'<w:r><w:t>{E(token)}</w:t></w:r>')
+            ps.append('<w:p>' + ''.join(parts) + '</w:p>')
+        i += 1
+    return '\n'.join(ps)
+
+def create(md, out, title=None):
+    body = md_to_body(md, title)
+    doc = f'''<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:body>{body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/></w:sectPr></w:body></w:document>'''
+    sty = '''<?xml version="1.0" encoding="UTF-8"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:pPr><w:jc w:val="center"/></w:pPr><w:rPr><w:b/><w:sz w:val="48"/><w:color w:val="1F4E79"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:rPr><w:b/><w:sz w:val="32"/><w:color w:val="2E75B6"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:rPr><w:b/><w:sz w:val="28"/><w:color w:val="2E75B6"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:rPr><w:b/><w:sz w:val="24"/><w:color w:val="5B9BD5"/></w:rPr></w:style></w:styles>'''
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        for p,c in [('[Content_Types].xml','<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'),
+                     ('_rels/.rels','<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'),
+                     ('word/document.xml',doc),('word/_rels/document.xml.rels','<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'),
+                     ('word/styles.xml',sty)]:
+            z.writestr(p,c)
+    print(f'✅ {out} ({os.path.getsize(out)//1024}KB)')
+
+if __name__ == '__main__':
+    title = sys.argv[2] if len(sys.argv)>2 else None
+    create(sys.stdin.read(), sys.argv[1], title)

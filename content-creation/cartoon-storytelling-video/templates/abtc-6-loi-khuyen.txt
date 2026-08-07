@@ -1,0 +1,59 @@
+# Mẫu script video tài chính kiểu ABTC — 6 lời khuyên (đã chạy OK 2026-08-01)
+# Cấu trúc: Hook so sánh 2 người → 6 lời khuyên (mỗi lời khuyên: giới thiệu + chart + tranh luận hài) → Kết + CTA
+# Chạy: python3.11 cartoon_pipeline.py script.txt --out out
+# Lưu ý: caption dòng 2 mỗi SCENE = text edge-tts đọc (viết đầy đủ số "ba mươi lăm" để TTS đọc chuẩn),
+#         còn speech = text bubble (có thể viết số ngắn "35 triệu").
+
+SCENE: bg=room | chars=nam:640:3.0:120:1.0 | emotion=happy | speech=Ơ! Các bạn biết không? Cùng một thành phố, cùng đi làm, mà có người tích được 3 tỷ rưỡi, người thì chưa nổi 20 triệu!
+Ơ! Các bạn biết không? Cùng một thành phố, cùng đi làm, mà có người tích được ba tỷ rưỡi, người thì chưa nổi hai mươi triệu!
+
+SCENE: bg=city | chars=nam:640:3.0 | emotion=neutral | speech=Bí mật không nằm ở mức lương, mà nằm ở 60 giây đầu tiên khi lương về!
+Bí mật không nằm ở mức lương, mà nằm ở sáu mươi giây đầu tiên khi lương về!
+
+SCENE: bg=money | chars=nu:640:3.0 | emotion=happy | speech=Lời khuyên số một: Tự động hóa trả cho bản thân trước! Cài lệnh chuyển 15% lương sang tài khoản tích sản ngay ngày nhận lương!
+Lời khuyên số một: Tự động hóa trả cho bản thân trước! Cài lệnh chuyển mười lăm phần trăm lương sang tài khoản tích sản ngay ngày nhận lương!
+
+SCENE: bg=chart | chars=nam:640:3.0:100:1.0 | emotion=happy | speech=Lương 35 triệu, trích 15% là 5 triệu mỗi tháng. 15 năm sau, nhờ lãi kép, bạn có gần 1 tỷ 1!
+Lương ba mươi lăm triệu, trích mười lăm phần trăm là năm triệu mỗi tháng. Mười lăm năm sau, nhờ lãi kép, bạn có gần một tỷ một!
+
+SCENE: bg=room | chars=nam:640:3.0 | emotion=neutral | speech=Lời khuyên số hai: Đừng bỏ qua phúc lợi đối ứng của công ty! Công ty góp thêm 100% số tiền bạn đóng!
+Lời khuyên số hai: Đừng bỏ qua phúc lợi đối ứng của công ty! Công ty góp thêm một trăm phần trăm số tiền bạn đóng!
+
+SCENE: bg=money | chars=gia:640:3.0 | emotion=happy | speech=Ối giời ơi! Công ty cho thêm 100% thì đây là lợi nhuận chắc chắn nhất trên đời!
+Ối giời ơi! Công ty cho thêm một trăm phần trăm thì đây là lợi nhuận chắc chắn nhất trên đời!
+
+SCENE: bg=chart | chars=nam:640:3.0:100:1.0 | emotion=neutral | speech=Lời khuyên số ba: Thứ tự dòng tiền! Trước tiên lấy trọn phúc lợi công ty, rồi trả nợ lãi cao, rồi lập quỹ khẩn cấp, cuối cùng mới đầu tư!
+Lời khuyên số ba: Thứ tự dòng tiền! Trước tiên lấy trọn phúc lợi công ty, rồi trả nợ lãi cao, rồi lập quỹ khẩn cấp, cuối cùng mới đầu tư!
+
+SCENE: bg=room | chars=tre:640:3.0 | emotion=sad | speech=Nhưng mà nợ thẻ tín dụng 30% một năm thì phải trả trước chứ ạ?
+Nhưng mà nợ thẻ tín dụng ba mươi phần trăm một năm thì phải trả trước chứ ạ?
+
+SCENE: bg=chart | chars=nam:640:3.0 | emotion=angry | speech=Sai rồi! Lợi nhuận 100% từ tiền đối ứng luôn thắng lãi suất 30%! Đừng dồn hết tiền trả nợ mà quên tích lũy!
+Sai rồi! Lợi nhuận một trăm phần trăm từ tiền đối ứng luôn thắng lãi suất ba mươi phần trăm! Đừng dồn hết tiền trả nợ mà quên tích lũy!
+
+SCENE: bg=city | chars=nu:640:3.0 | emotion=neutral | speech=Lời khuyên số bốn: Quỹ khẩn cấp 3 đến 6 tháng chi phí, để ở ngân hàng thứ hai, và xóa app ngân hàng đó khỏi điện thoại!
+Lời khuyên số bốn: Quỹ khẩn cấp ba đến sáu tháng chi phí, để ở ngân hàng thứ hai, và xóa app ngân hàng đó khỏi điện thoại!
+
+SCENE: bg=room | chars=nam:640:3.0:100:1.0 | emotion=happy | speech=Phiền phức chính là bạn thân của tiền! Muốn rút phải mở tủ lấy sổ, tải lại app, nhập mật khẩu. Đủ thời gian để lý trí thức tỉnh!
+Phiền phức chính là bạn thân của tiền! Muốn rút phải mở tủ lấy sổ, tải lại app, nhập mật khẩu. Đủ thời gian để lý trí thức tỉnh!
+
+SCENE: bg=money | chars=nam:640:3.0 | emotion=neutral | speech=Lời khuyên số năm: Chặn lạm phát lối sống! Lương tăng 10 triệu thì trích ngay 5 triệu đi đầu tư, chỉ tiêu 5 triệu còn lại!
+Lời khuyên số năm: Chặn lạm phát lối sống! Lương tăng mười triệu thì trích ngay năm triệu đi đầu tư, chỉ tiêu năm triệu còn lại!
+
+SCENE: bg=chart | chars=gia:640:3.0 | emotion=sad | speech=Hả? Nhưng tăng lương mà không được hưởng hết thì khổ quá!
+Hả? Nhưng tăng lương mà không được hưởng hết thì khổ quá!
+
+SCENE: bg=room | chars=nam:640:3.0:100:1.0 | emotion=happy | speech=Đùa thôi! Đây gọi là đánh thuế tăng thu nhập! Tiết kiệm nhanh hơn lối sống, thì bạn mới giàu được!
+Đùa thôi! Đây gọi là đánh thuế tăng thu nhập! Tiết kiệm nhanh hơn lối sống, thì bạn mới giàu được!
+
+SCENE: bg=city | chars=nam:640:3.0 | emotion=neutral | speech=Và lời khuyên số sáu: Tăng tải tiệm tiến! Bắt đầu tiết kiệm 5%, mỗi 3 tháng tăng thêm 1 đến 2%, cho đến khi chạm mốc 25%!
+Và lời khuyên số sáu: Tăng tải tiệm tiến! Bắt đầu tiết kiệm năm phần trăm, mỗi ba tháng tăng thêm một đến hai phần trăm, cho đến khi chạm mốc hai mươi lăm phần trăm!
+
+SCENE: bg=money | chars=tre:640:3.0 | emotion=happy | speech=Ối giời ơi! Cứ thế này thì 15 năm nữa em tự do tài chính rồi!
+Ối giời ơi! Cứ thế này thì mười lăm năm nữa em tự do tài chính rồi!
+
+SCENE: bg=night | chars=nam:640:3.0:100:1.0 | emotion=happy | speech=Nhớ nhé! Giàu ngầm mới là đỉnh cao! Tài sản không nhìn thấy, cổ phiếu âm thầm sinh lãi, và giấc ngủ ngon không bị hóa đơn đánh thức!
+Nhớ nhé! Giàu ngầm mới là đỉnh cao! Tài sản không nhìn thấy, cổ phiếu âm thầm sinh lãi, và giấc ngủ ngon không bị hóa đơn đánh thức!
+
+SCENE: bg=room | chars=nam:640:3.0 | emotion=happy | speech=Nếu thấy hữu ích thì để lại bình luận số một nhé! Hẹn gặp lại anh em ở video sau!
+Nếu thấy hữu ích thì để lại bình luận số một nhé! Hẹn gặp lại anh em ở video sau!

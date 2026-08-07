@@ -1,0 +1,68 @@
+{
+  "project": {
+    "slug": "roanoke",
+    "fps": 30,
+    "width": 1920,
+    "height": 1080
+  },
+
+  "segment": {
+    "target_seconds": 10,
+    "min_seconds": 6,
+    "max_seconds": 14,
+    "words_per_second": 2.5
+  },
+
+  "prompts": {
+    "model": "claude-sonnet-4-6",
+    "batch_size": 8,
+    "style_suffix": "painterly documentary illustration, muted earth-tone palette, deep teal and burnt amber, volumetric haze, dramatic chiaroscuro lighting, 35mm film grain, cinematic wide composition, no text, no watermark, no modern objects",
+    "hard_rules": [
+      "Never depict a recognizable real living person's face.",
+      "Never include brand logos, trademarks, or readable text of any kind.",
+      "Never include modern objects unless the script explicitly places the scene in the present day.",
+      "Prefer atmosphere, environment, objects and silhouettes over close-up human faces.",
+      "Each prompt must stand alone: restate era, location and lighting every time."
+    ]
+  },
+
+  "voice": {
+    "voice_id": "PUT_YOUR_ELEVENLABS_VOICE_ID_HERE",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.45,
+    "similarity_boost": 0.75,
+    "style": 0.15,
+    "speed": 0.96,
+    "max_chars_per_request": 2200
+  },
+
+  "align": {
+    "model": "large-v3",
+    "language": "en",
+    "compute_type": "int8",
+    "device": "cpu"
+  },
+
+  "images": {
+    "provider": "fal",
+    "fal_model": "fal-ai/flux/dev",
+    "replicate_model": "black-forest-labs/flux-dev",
+    "vertex_model": "imagen-4.0-generate-001",
+    "vertex_project": "",
+    "vertex_location": "us-central1",
+    "concurrency": 6,
+    "steps": 28,
+    "retries": 3,
+    "timeout_seconds": 180
+  },
+
+  "render": {
+    "ken_burns_amount": 0.10,
+    "burn_subs": true,
+    "music": "",
+    "music_db": -20,
+    "crf": 20,
+    "preset": "veryfast",
+    "subtitle_style": "FontName=Inter,FontSize=22,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=3,Outline=2,Shadow=0,MarginV=60"
+  }
+}

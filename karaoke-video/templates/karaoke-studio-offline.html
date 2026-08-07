@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karaoke Studio (offline)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#1a1a2e;color:#fff;padding:20px;max-width:800px;margin:0 auto}
+h1{color:#e8a33d;text-align:center;margin-bottom:20px}
+.card{background:#16213e;border-radius:12px;padding:20px;margin-bottom:15px}
+label{display:block;margin-bottom:6px;color:#aaa;font-size:14px}
+textarea,input[type="file"]{width:100%;padding:10px;border:1px solid #333;border-radius:8px;background:#0f3460;color:#fff;font-size:14px;margin-bottom:12px}
+textarea{height:200px;font-family:monospace}
+.btn{padding:10px 24px;border:none;border-radius:8px;font-size:15px;cursor:pointer;font-weight:600}
+.btn-gold{background:#e8a33d;color:#1a1a2e}
+.btn-green{background:#00c853;color:#fff}
+.btn-blue{background:#2196f3;color:#fff}
+audio{width:100%;margin:10px 0}
+.lyric-line{padding:10px;border-bottom:1px solid #1a1a2e;cursor:pointer;display:flex;gap:10px;align-items:center}
+.lyric-line:hover{background:#1a1a3e}
+.lyric-time{color:#e8a33d;font-family:monospace;min-width:65px}
+.lyric-text{flex:1}
+.lyric-active{background:#0f3460;color:#e8a33d;font-weight:bold}
+.hidden{display:none}
+#status{text-align:center;color:#4caf50;margin-top:10px;font-size:14px}
+</style>
+</head>
+<body>
+<h1>🎤 Karaoke Studio (offline)</h1>
+
+<div class="card">
+  <label>🎵 Chọn file nhạc (MP3/WAV)</label>
+  <input type="file" accept="audio/*" id="audioFile" onchange="loadAudio()">
+  <audio id="player" controls></audio>
+</div>
+
+<div class="card">
+  <label>📝 Dán lời bài hát (mỗi dòng 1 câu)</label>
+  <textarea id="lyricsInput" placeholder="Dòng đầu tiên&#10;Dòng thứ hai..."></textarea>
+  <button class="btn btn-blue" onclick="loadLyrics()">Tải lời</button>
+</div>
+
+<div class="card hidden" id="lyricsPanel">
+  <label>⏱ Click vào dòng để đặt timestamp tại vị trí hiện tại của nhạc. Space = play/pause.</label>
+  <div id="lyricsList"></div>
+  <div style="text-align:center;margin-top:15px">
+    <button class="btn btn-gold" onclick="generateLRC()">📄 Xuất LRC</button>
+    <button class="btn btn-green" onclick="downloadLRC()">⬇ Tải .lrc</button>
+  </div>
+  <div id="status"></div>
+</div>
+
+<script>
+let lyrics = [];
+let currentLine = 0;
+
+function loadAudio() {
+  const file = document.getElementById('audioFile').files[0];
+  if (!file) return;
+  document.getElementById('player').src = URL.createObjectURL(file);
+}
+
+function loadLyrics() {
+  const text = document.getElementById('lyricsInput').value.trim();
+  if (!text) return alert('Nhập lời bài hát!');
+  lyrics = text.split('\n').filter(l => l.trim()).map(line => ({text: line.trim(), time: null}));
+  currentLine = 0;
+  document.getElementById('lyricsPanel').classList.remove('hidden');
+  renderLyrics();
+}
+
+function renderLyrics() {
+  const list = document.getElementById('lyricsList');
+  list.innerHTML = '';
+  lyrics.forEach((l, i) => {
+    const div = document.createElement('div');
+    div.className = 'lyric-line' + (i === currentLine ? ' lyric-active' : '');
+    div.innerHTML = '<span class="lyric-time">' + (l.time !== null ? fmt(l.time) : '--:--.--') + '</span><span class="lyric-text">' + l.text + '</span>';
+    div.onclick = () => setTime(i);
+    list.appendChild(div);
+  });
+}
+
+function setTime(index) {
+  const p = document.getElementById('player');
+  if (p.paused) p.play();
+  lyrics[index].time = p.currentTime;
+  currentLine = index + 1;
+  if (currentLine < lyrics.length) {
+    renderLyrics();
+    const items = document.getElementById('lyricsList').children;
+    if (items[currentLine]) items[currentLine].scrollIntoView({behavior:'smooth', block:'center'});
+  } else {
+    renderLyrics();
+    generateLRC();
+  }
+}
+
+function fmt(t) {
+  const m = Math.floor(t / 60);
+  const s = t - m * 60;
+  return String(m).padStart(2,'0') + ':' + s.toFixed(2).padStart(5,'0');
+}
+
+function generateLRC() {
+  let lrc = lyrics.map(l => '[' + (l.time !== null ? fmt(l.time) : '00:00.00') + ']' + l.text).join('\n') + '\n';
+  const out = document.createElement('textarea');
+  out.id = 'lrcOut';
+  out.value = lrc;
+  out.style.width = '100%'; out.style.height = '120px';
+  out.readOnly = true;
+  document.getElementById('status').innerHTML = '';
+  document.getElementById('status').appendChild(out);
+  document.getElementById('status').scrollIntoView();
+}
+
+function downloadLRC() {
+  const el = document.getElementById('lrcOut');
+  if (!el) { generateLRC(); }
+  const text = document.getElementById('lrcOut').value;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'text/plain'}));
+  a.download = 'karaoke_lyrics.lrc';
+  a.click();
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    const p = document.getElementById('player');
+    p.src ? (p.paused ? p.play() : p.pause()) : null;
+  }
+  if (e.code === 'Enter' && !document.getElementById('lyricsPanel').classList.contains('hidden')) {
+    e.preventDefault();
+    setTime(currentLine);
+  }
+});
+</script>
+</body>
+</html>

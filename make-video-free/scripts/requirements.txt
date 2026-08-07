@@ -1,0 +1,6 @@
+# Step 4 only. Everything else uses the standard library + ffmpeg.
+faster-whisper>=1.0.0
+matplotlib>=3.7        # chỉ cần nếu dùng cảnh biểu đồ
+Pillow>=10.0           # cảnh composite
+opencv-python>=4.8     # cảnh composite
+rembg>=2.0             # chỉ cần nếu tách nền bằng model
