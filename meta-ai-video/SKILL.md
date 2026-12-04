@@ -73,6 +73,18 @@ Rules that cost hours when broken:
   especially for crowd scenes: a push-in crops a character out mid-clip.
   Check the mid-clip frame (t=5s) for every crowd scene and regenerate
   clips with heavy cropping.
+- **Never stage adversaries side by side facing the same way.** In a
+  confrontation, the two sides must FACE EACH OTHER: dogs on one side of
+  the frame looking toward the men, men on the opposite side looking back
+  at the dogs, eyes meeting. Never put both sides shoulder to shoulder
+  looking off in the same direction, and never let both sides turn their
+  backs in the same direction. For a chase-off, the fleeing side runs
+  TOWARD the camera looking back, the chasers right behind them facing
+  the same way as the camera — never everyone with backs to the camera.
+- For blocking-critical scenes (face-offs, crowds), use an absolutely
+  steady camera plus "stay in frame for the whole clip". A "slow camera
+  pan" can drift off the still's composition and lose a character
+  mid-clip. Check frames at t=2, t=5 and t=8, not just the middle.
 
 ## What meta.ai dialogue really does (verified 2026-12-04)
 
@@ -156,9 +168,13 @@ order, libx264 crf 20 preset veryfast, aac 160k, faststart.
 
 - **Measure each clip's loudness first.** meta.ai now speaks, so a clip's
   original audio can be very loud and drown the dub in a double voice.
-  Keep 0.35 for quiet clips; drop to 0.2 or 0 for clips with loud native
-  dialogue. Target: the dubbed dialogue window at least 6 dB above the
-  background-only tail.
+  Scan every clip's audio with faster-whisper first: in practice ALL 28
+  clips of a film had native Vietnamese dialogue, so the safe fix is to
+  mute the original audio entirely (0) and keep only the VieNeu dub —
+  dialogue windows stay normal and the tails go silent (-91 dB). The
+  price: the film loses all ambient sound. If a clip has no native
+  speech, 0.35 keeps its ambience; never leave a speech clip at 0.2, it
+  still leaks through.
 - Normalize every clip to 1280x720 (scale + pad) before concatenating,
   because meta.ai returns mixed resolutions.
 - Verify the finished film: ffprobe (duration, 1280x720, 24fps, h264+aac),
