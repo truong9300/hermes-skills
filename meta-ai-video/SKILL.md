@@ -69,6 +69,16 @@ Rules that cost hours when broken:
 - Describe each speaking character's voice in the motion prompt (pitch,
   pace, accent, mood), then its line. This is cheap and never breaks the
   dialogue, but do not rely on it: see the dialogue facts below.
+- **Do not write exact second marks into a motion prompt.** Time marks
+  ("seconds 1-3 ... seconds 4-7 ...") work only as a rough order, not as
+  a clock: verified 2026-12-04, the first line landed 0-3.5s (asked
+  1-3s) but the second line landed 7.8-9.3s (asked 4-7s), leaving the
+  middle window nearly silent. Beats still happen in the right order,
+  with blurry boundaries and about ±2 seconds of drift. To control
+  timing, split the action across separate 10-second clips instead of
+  stuffing several timed beats into one clip.
+- A clip never cuts to another scene: it is one continuous shot from one
+  still. Scene changes happen only between clips at the stitch.
 - Never use a push-in in a motion prompt. Use steady camera or a slow pan,
   especially for crowd scenes: a push-in crops a character out mid-clip.
   Check the mid-clip frame (t=5s) for every crowd scene and regenerate
