@@ -1,0 +1,5 @@
+name: "meta-ai-video"
+title: "Meta AI Video"
+description: "Make Vietnamese talking-character short films with meta.ai image-to-video (native dialogue) plus a separate VieNeu voice dub, from script to finished MP4, via the BrowserMCP bridge to real Chrome on the VPS."
+category: "Work and knowledge"
+include_in_prompt: false
