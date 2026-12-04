@@ -96,6 +96,37 @@ Rules that cost hours when broken:
   pan" can drift off the still's composition and lose a character
   mid-clip. Check frames at t=2, t=5 and t=8, not just the middle.
 
+## Action scenes: the four-beat grammar (verified 2026-12-04)
+
+Adapted from fight-choreo (Wuxin-Film-Skill) and tested on episode 27
+scene 18 against the old prompt: the new clip clearly won — the
+shoulder-check → fall → dust → guard-stance chain reads on screen, both
+dogs stay in frame at t=2/5/8, both dialogue lines land in order. The old
+clip was a static close-up of the end state: no fall, no dust, one
+dialogue line missing.
+
+- **The still is the setup, not the ending.** For an action scene, the
+  still must show the moment just BEFORE the hit: opponents facing each
+  other, weight on the back paws, shoulder forward, the other rearing
+  up. A still that already shows the end state (loser already down)
+  leaves the clip nothing to perform — it stays static for 10 seconds.
+- **Write the motion as one four-beat cause-and-effect chain: setup →
+  force → reaction → recovery.** Name the anchor paw, which shoulder or
+  paw strikes, which way the opponent falls, and the end pose (guard
+  stance, loser flat on its back). One clear chain per 10-second clip;
+  a complex fight splits across clips.
+- **Prove the hit with physical evidence, not light effects:** dust
+  kicking up where the loser lands, rolling, skidding, a held recovery
+  frame. meta.ai renders dust and rolling better than light beams, and
+  dust is checkable by eye at t=5.
+- Translate human martial-arts moves into dog anatomy: hands → front
+  paws, punch → shoulder check / swipe, low kick → leg sweep / trip.
+  Never write "punch" or "kick" for a dog, or meta.ai may draw human arms.
+- Shot size follows scene type: action = medium shot (face still large,
+  but body and anchor paws visible); dialogue-only = close-up.
+- Cost: the setup beat eats about 2 seconds of the clip. If the face-off
+  moment itself matters, give it its own clip.
+
 ## What meta.ai dialogue really does (verified 2026-12-04)
 
 - meta.ai DOES generate Vietnamese dialogue in the clip, matching the
