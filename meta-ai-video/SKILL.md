@@ -144,6 +144,16 @@ Mixing (ffmpeg): clip original audio at 0.35, narration placed from 0.3
 seconds into each scene, `amix duration=first`, concatenate in scene
 order, libx264 crf 20 preset veryfast, aac 160k, faststart.
 
+- **Always use `amix=normalize=0`.** The default `normalize=1` divides
+  the level by the number of inputs only while that input is playing, so
+  the dubbed dialogue window gets lowered about 9.5 dB while the silent
+  tail does not — dialogue ends up buried 0-2 dB above background. With
+  `normalize=0` the dialogue stays about 6+ dB above background. Films
+  stitched earlier with the default (episode 23 v2, v2-vieneu, episode 27
+  trial) likely have quieter dialogue than measured; if dialogue sounds
+  buried in those, re-stitch with `normalize=0` — no need to redo clips
+  or dubbing.
+
 - **Measure each clip's loudness first.** meta.ai now speaks, so a clip's
   original audio can be very loud and drown the dub in a double voice.
   Keep 0.35 for quiet clips; drop to 0.2 or 0 for clips with loud native
