@@ -1,0 +1,44 @@
+{
+ "_note": "Vi du rut gon 2 doan dau; ban day du 12 doan xem SEGS trong scripts/make_voices.py",
+ "voices": {
+  "ke": [
+   "vi-VN-NamMinhNeural",
+   "-8%",
+   "-10Hz"
+  ],
+  "tam": [
+   "vi-VN-HoaiMyNeural",
+   "-8%",
+   "+5Hz"
+  ],
+  "cam": [
+   "vi-VN-HoaiMyNeural",
+   "+10%",
+   "+38Hz"
+  ],
+  "but": [
+   "vi-VN-NamMinhNeural",
+   "-18%",
+   "-35Hz"
+  ],
+  "vua": [
+   "vi-VN-NamMinhNeural",
+   "-2%",
+   "+15Hz"
+  ]
+ },
+ "segs": [
+  [
+   1,
+   "ke",
+   "",
+   "Ngày xưa, Tấm hiền lành ngày ngày ra ao bắt tép, còn Cám chỉ ngồi trên bờ phe phẩy quạt."
+  ],
+  [
+   1,
+   "cam",
+   "Cám",
+   "Chị Tấm ơi, đầu chị lấm, chị hụp cho sâu kẻo về mẹ mắng!"
+  ]
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "total": 84.356,
+ "title": 2.6,
+ "end_start": 81.95599999999999,
+ "scenes": [
+  {
+   "scene": 1,
+   "start": 2.6,
+   "dur": 13.625999999999998
+  },
+  {
+   "scene": 2,
+   "start": 16.226,
+   "dur": 14.081999999999997
+  },
+  {
+   "scene": 3,
+   "start": 30.307999999999996,
+   "dur": 14.849999999999998
+  },
+  {
+   "scene": 4,
+   "start": 45.157999999999994,
+   "dur": 11.681999999999999
+  },
+  {
+   "scene": 5,
+   "start": 56.83999999999999,
+   "dur": 12.065999999999997
+  },
+  {
+   "scene": 6,
+   "start": 68.90599999999999,
+   "dur": 13.049999999999997
+  }
+ ],
+ "segs": [
+  {
+   "i": 0,
+   "scene": 1,
+   "spk": "ke",
+   "label": "",
+   "text": "Ngày xưa, Tấm hiền lành ngày ngày ra ao bắt tép, còn Cám chỉ ngồi trên bờ phe phẩy quạt.",
+   "file": "voice/s00_ke.mp3",
+   "dur": 6.36,
+   "start": 3.3
+  },
+  {
+   "i": 1,
+   "scene": 1,
+   "spk": "cam",
+   "label": "Cám",
+   "text": "Chị Tấm ơi, đầu chị lấm, chị hụp cho sâu kẻo về mẹ mắng!",
+   "file": "voice/s01_cam.mp3",
+   "dur": 4.416,
+   "start": 10.11
+  },
+  {
+   "i": 2,
+   "scene": 2,
+   "spk": "ke",
+   "label": "",
+   "text": "Cám trút hết tép của chị vào giỏ mình rồi chạy về trước. Tấm nhìn giỏ trống, mắt rưng rưng.",
+   "file": "voice/s02_ke.mp3",
+   "dur": 7.344,
+   "start": 16.926
+  },
+  {
+   "i": 3,
+   "scene": 2,
+   "spk": "tam",
+   "label": "Tấm",
+   "text": "Cám ơi, sao em nỡ lấy hết tép của chị?",
+   "file": "voice/s03_tam.mp3",
+   "dur": 3.888,
+   "start": 24.72
+  },
+  {
+   "i": 4,
+   "scene": 3,
+   "spk": "ke",
+   "label": "",
+   "text": "Bỗng Ông Bụt hiện lên bên ao, hiền từ nói:",
+   "file": "voice/s04_ke.mp3",
+   "dur": 3.984,
+   "start": 31.007999999999996
+  },
+  {
+   "i": 5,
+   "scene": 3,
+   "spk": "but",
+   "label": "Bụt",
+   "text": "Tấm ơi, con đừng khóc. Trong giỏ còn một con cá bống, con đem về nuôi ở giếng.",
+   "file": "voice/s05_but.mp3",
+   "dur": 8.016,
+   "start": 35.44199999999999
+  },
+  {
+   "i": 6,
+   "scene": 4,
+   "spk": "ke",
+   "label": "",
+   "text": "Tấm đem cá bống về nuôi ở giếng làng, ngày ngày gọi:",
+   "file": "voice/s06_ke.mp3",
+   "dur": 4.344,
+   "start": 45.858
+  },
+  {
+   "i": 7,
+   "scene": 4,
+   "spk": "tam",
+   "label": "Tấm",
+   "text": "Bống bống bang bang, lên ăn cơm vàng cơm bạc nhà ta.",
+   "file": "voice/s07_tam.mp3",
+   "dur": 4.488,
+   "start": 50.652
+  },
+  {
+   "i": 8,
+   "scene": 5,
+   "spk": "ke",
+   "label": "",
+   "text": "Đêm hội làng, Tấm diện áo đẹp đi hội, vô tình đánh rơi một chiếc giày thêu.",
+   "file": "voice/s08_ke.mp3",
+   "dur": 5.712,
+   "start": 57.53999999999999
+  },
+  {
+   "i": 9,
+   "scene": 5,
+   "spk": "ke",
+   "label": "",
+   "text": "Nhà vua nhặt được, ngỡ ngàng nhìn theo.",
+   "file": "voice/s09_ke.mp3",
+   "dur": 3.504,
+   "start": 63.70199999999999
+  },
+  {
+   "i": 10,
+   "scene": 6,
+   "spk": "ke",
+   "label": "",
+   "text": "Nhà vua cho ướm giày, vừa như in. Vua mừng rỡ nói:",
+   "file": "voice/s10_ke.mp3",
+   "dur": 5.592,
+   "start": 69.606
+  },
+  {
+   "i": 11,
+   "scene": 6,
+   "spk": "vua",
+   "label": "Vua",
+   "text": "Đúng là nàng rồi! Mời nàng về cung cùng ta.",
+   "file": "voice/s11_vua.mp3",
+   "dur": 4.608,
+   "start": 75.648
+  }
+ ]
+}

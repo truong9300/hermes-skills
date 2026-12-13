@@ -1,9 +1,15 @@
 ---
 name: giay-cat-paper-cut-video
-description: Làm video giấy cắt 2.5D parallax kiểu TikTok Trung Quốc.
+description: Làm video giấy cắt 2.5D parallax — bản gốc ffmpeg zoompan một giọng kể, bản cải tiến v2 giọng riêng từng nhân vật, chuyển động giấy treo, phụ đề thẻ giấy, SFX/nhạc cao trào, render PIL 1920x1080.
 ---
 
 # Video giấy cắt (paper-cut) 2.5D parallax — pipeline đã kiểm chứng
+
+Hai mức pipeline trong cùng skill: **bản gốc** (mục dưới đây — ffmpeg zoompan,
+một giọng kể, 1280x720, nhanh nhẹ) và **bản cải tiến v2** (mục cuối file —
+giọng riêng từng nhân vật, chuyển động giấy treo, phụ đề thẻ giấy, SFX + nhạc
+cao trào, render PIL 1920x1080). Truyện ngắn/nhanh dùng bản gốc; phim truyện
+cổ tích cần thoại từng nhân vật dùng v2.
 
 Clone kỹ thuật video TikTok "giấy cắt thời Đường" (tác giả 季白羽: Codex + Remotion). Bản thay thế: **Flow (Nano Banana 2 Lite) + Python flood-fill + edge-tts + ffmpeg zoompan overlay**.
 
@@ -70,3 +76,211 @@ Mỗi cảnh (3 input: nền jfif + NV png + TIỀN png):
 ## File mẫu (thư mục C:\Users\BAO\giay-cat\)
 - `scenario.txt` (5 cảnh Lời Hẹn Hoa Mận), `cut_boundary.py`, `build_giaycat.py`, `img/01-15` (nền/NV/TIỀN), `voice/c1-5.mp3`, `giay_cat_2phut.mp4`
 - Kết quả: https://files.catbox.moe/tllehd.mp4 (V2 flood-fill, 1:29)
+
+---
+
+# Bản cải tiến v2 — giọng riêng nhân vật + giấy treo + phụ đề thẻ giấy
+
+Đã kiểm chứng: **"Tấm Cám" v2 — 84,23s, 1920x1080, 30fps, 35,8 MB**, 6 cảnh
+x 3 lớp, 18 ảnh Flow Nano Banana 2.1 (0 credit/ảnh), 12 đoạn thoại 5 giọng.
+Bản v1 cùng truyện theo pipeline gốc ở trên: 74,03s, 1280x720, 7,1 MB, một
+giọng kể. V2 dùng lại nguyên tắc 4 lớp + flood-fill của bản gốc, thay khâu
+giọng/render/âm thanh. Nhân vật là mảnh giấy nguyên khối: **không cử động
+tay/miệng riêng được** — chuyển động đến từ bob/sway cả mảnh + parallax +
+hạt bay.
+
+## Cấu trúc project
+
+```
+<project>/
+  scenario.txt            kịch bản + prompts (xem examples/)
+  img/01.jfif ...         ảnh gốc: mỗi cảnh 3 ảnh, thứ tự NỀN, NV, TIỀN CẢNH
+                          (cảnh i 0-based: nền=3i+1, NV=3i+2, tiền=3i+3)
+  v2/
+    make_voices.py        (copy từ scripts/ của skill này)
+    render_v2.py          (copy từ scripts/ của skill này)
+    voices.json           (tùy chọn: cấu hình giọng + thoại, xem examples/)
+    img/NN.png            PNG NV + tiền cảnh đã tách nền + làm sạch trắng
+    voice/meta.json + sNN_<speaker>.mp3
+    timeline.json         render tự ghi
+  output/<ten-phim>.mp4
+```
+
+Phụ thuộc: Python 3 + Pillow + numpy + edge-tts, ffmpeg/ffprobe, font Noto
+Sans Bold/Regular + DejaVu Serif Bold (đường dẫn font ở đầu `render_v2.py`,
+sửa nếu máy khác). Không cần numpy/scipy cho tách nền (BFS thuần Python).
+
+## Workflow
+
+### 1. Kịch bản + prompts khóa nhân vật
+
+- `scenario.txt`: mỗi cảnh 4 dòng `--- NỀN i:`, `--- NV i:`, `--- TIỀN CẢNH i:`,
+  `--- THOẠI i:` (mẫu đầy đủ: `examples/scenario-tam-cam.txt`).
+- Prompt prefix giấy cắt Việt Nam cổ:
+  `Vietnamese ancient village paper-cut style, layered paper art, flat vector paper style, no text, wide 16:9`
+  - Nền: thêm `empty scene no people, no characters`.
+  - NV + tiền cảnh: **BẮT BUỘC** thêm `isolated on plain pure white background`.
+- **Khóa nhân vật**: lặp nguyên văn mô tả mỗi nhân vật trong mọi prompt có mặt
+  (tuổi, tóc, trang phục, màu áo/yếm) + biểu cảm riêng từng cảnh, mặt biểu cảm
+  rõ, mắt to. Ví dụ Tấm: "kind 17-year-old girl, long straight black hair tied
+  low, large expressive eyes, worn brown ao tu than over faded red yem".
+- Tiền cảnh chọn thứ ôm đáy khung (sen/cỏ/hoa) hoặc treo đỉnh (đèn lồng/cờ);
+  tránh che mặt nhân vật.
+
+### 2. Sinh ảnh Flow Nano Banana (chế độ Hình ảnh)
+
+- ⚠️ Flow **mặc định ở chế độ Video** — phải chuyển sang chế độ **Hình ảnh**
+  (Nano Banana, 16:9, x1) trước khi tạo, không là ra video tốn credit.
+- Kiểm chứng 2026-12-13: chế độ Hình ảnh hiển thị **0 tín dụng/ảnh**, sinh
+  18 ảnh không trừ credit; ~60s/ảnh khi driver ổn định. Vẫn test 1 ảnh trước
+  khi chạy cả loạt (chế độ, quota, nền trắng sạch, chất giấy cắt).
+- Đường đã chạy: web Flow qua cầu BrowserMCP trên Chrome VPS đã đăng nhập;
+  tải ảnh bằng lệnh `download` của bridge rồi scp về máy (curl trực tiếp chỉ
+  ra trang login). Extension h2dev_flow của skill cũ cũng dùng được (tab Flow
+  phải ACTIVE).
+- ⚠️ **Kiểm MD5 từng ảnh tải về**: trang Flow có URL ảnh trùng lặp, chọn nhầm
+  URL là tải lại ảnh cũ (Tấm Cám từng trùng ảnh 13–18, phát hiện bằng MD5,
+  tải lại đúng ảnh mới, không phải sinh lại). Đủ N ảnh = đủ N MD5 khác nhau.
+- Đặt tên `01.jfif`… theo thứ tự NỀN/NV/TIỀN từng cảnh vào `img/`.
+
+### 3. Tách nền flood-fill + làm sạch trắng bao kín
+
+- **Flood-fill BFS từ biên** (`scripts/cut_boundary.py`, threshold 235, feather
+  GaussianBlur 1.0): chỉ xóa pixel trắng KẾT NỐI với biên; giữ trắng bên trong
+  (hoa văn giấy cắt) → mảnh giấy ĐẶC. ⚠️ Threshold đơn giản xóa mọi pixel
+  trắng làm LỖ THỦNG xuyên đối tượng.
+  ```
+  python cut_boundary.py img 2,3,5,6,8,9,11,12,14,15,17,18   # NV+TIỀN 6 cảnh
+  ```
+- Copy PNG sang `v2/img/` rồi **xóa mảng trắng bao kín lớn**
+  (`scripts/clean_white.py`): thành phần trắng liên thông không chạm biên,
+  lớn hơn **1.800px** thì xóa alpha; hoa văn trắng nhỏ giữ nguyên. Mảng này
+  nằm giữa chân nhân vật/giữa lá/giữa đèn lồng, để nguyên sẽ thành mảng giấy
+  trắng thô, tiền cảnh đèn lồng còn che cả cảnh. Tấm Cám v2 đã xóa: tiền cảnh
+  cảnh 6: 45.290px, NV cảnh 5: 14.108px, tiền cảnh đèn lồng: 10.703px,
+  NV cảnh 1: 5.904px.
+  - ⚠️ Chạy **chọn lọc từng file + soi lại bằng mắt**. Nhân vật áo trắng
+    (Ông Bụt) có mảng trắng thật lớn — KHÔNG chạy lên file đó, sẽ thủng áo.
+    Mảng trắng nhỏ dưới ngưỡng giữ lại là đúng (xóa nữa nguy cơ thủng).
+- Soi từng PNG trên nền màu tương phản: không thủng, không viền trắng thô,
+  không mất chi tiết, mặt nguyên vẹn.
+
+### 4. Giọng riêng từng nhân vật (edge-tts)
+
+`scripts/make_voices.py` — cắt thoại thành đoạn kể + đoạn thoại riêng, mỗi
+đoạn một giọng; tự kiểm duration + mean volume từng đoạn (assert không câm).
+Cấu hình bằng `VOICES`/`SEGS` trong script hoặc file `voices.json` cùng thư
+mục (mẫu: `examples/voices-tam-cam.json`). Bảng thông số đã dùng thật:
+
+| Vai | Giọng | rate | pitch | Tính chất |
+|---|---|---|---|---|
+| Người kể | vi-VN-NamMinhNeural | -8% | -10Hz | cổ trang (đúng skill cũ) |
+| Nữ hiền (Tấm) | vi-VN-HoaiMyNeural | -8% | +5Hz | nhẹ, chậm |
+| Nữ đanh (Cám) | vi-VN-HoaiMyNeural | +10% | +38Hz | cao, nhanh, đanh rõ |
+| Ông lão/Bụt | vi-VN-NamMinhNeural | -18% | -35Hz | trầm, chậm |
+| Vua/trai trẻ | vi-VN-NamMinhNeural | -2% | +15Hz | sáng, nhanh hơn người kể |
+
+- ⚠️ rate/pitch **bắt buộc có dấu**: `"+0%"`/`"+0Hz"` mới hợp lệ, `"0%"` lỗi.
+- Giới hạn thật: edge-tts tiếng Việt chỉ có 2 giọng nền (NamMinh/HoaiMy) —
+  hai nhân vật nữ cùng giọng HoaiMy, phân biệt bằng pitch/rate nghe khác rõ
+  nhưng vẫn nhận ra cùng một giọng nền.
+- Kết quả: `voice/sNN_<speaker>.mp3` + `voice/meta.json` (đường dẫn tương đối).
+
+### 5. Render v2 (`scripts/render_v2.py`, PIL từng frame → pipe ffmpeg)
+
+Đặt script trong `<project>/v2/`, sửa **khối CONFIG ở đầu file** cho truyện mới:
+`TITLE_TEXT/TITLE_SUB/END_TEXT/END_SUB/OUTPUT_NAME`, `SCENE_EFFECTS`,
+`PARTICLES`, `SFX_WATER/BIRDS/BELLS/DRUMS`, `LABEL_COLOR`. Số cảnh tự suy từ
+`meta.json`; layout mặc định + `LAYOUT_OVERRIDE` từng cảnh khi cần.
+
+Chuyển động đã có sẵn:
+- **Giấy treo**: lớp NV bob sin biên độ 7px chu kỳ 2,6s + sway xoay ±0,45°
+  quanh tâm đáy chu kỳ 3,4s; tiền cảnh bob riêng; lượng tử hóa thời gian
+  **stop-motion 10fps** cho cảm giác giấy thật.
+- **Parallax**: NV trôi phải, tiền cảnh trôi trái nhanh hơn; nền 6 kiểu
+  zoom vào/ra + pan xoay vòng theo cảnh (không cảnh nào giống hệt cảnh trước).
+- **Hiệu ứng cảnh** (`SCENE_EFFECTS`): `glow_fade` = nhân vật hiện dần 2,2s +
+  hào quang vàng nhấp nháy (thần tiên); `jump_fg` = tiền cảnh nhảy nhịp 1,7s
+  (cá bống); `sway_fg_top` = tiền cảnh treo đỉnh đung đưa quanh đỉnh + tự hạ
+  bão hòa còn 68%/alpha 92% để nhân vật nổi (đèn lồng hội).
+- **Hạt bay theo cảnh**: `petal` cánh hoa, `leaf` lá, `spark` hạt sáng vàng,
+  `bubble` bong bóng, `confetti` — vẽ code, alpha thấp, không che mặt.
+- **Phụ đề thẻ giấy xé** dán băng dính ở đáy + **chip tên người nói** màu riêng
+  (thoại), chữ Noto Sans Bold, tối đa 2 dòng, fade in/out theo đoạn thoại,
+  giữ khoảng cách rõ khỏi mọi khuôn mặt, không tràn khung.
+- **Thẻ mở đầu/kết** giấy xé trên nền cảnh đầu/cuối làm tối (2,6s/2,4s, zoom
+  chậm), **crossfade 0,5s** giữa các cảnh thay cắt cứng.
+- Timeline tự tính: duration cảnh = 0,7s lead + tổng thoại + 0,45s gap giữa
+  đoạn + 1,7s tail; ghi `timeline.json` (mẫu: `examples/timeline-tam-cam.json`).
+
+Âm thanh (tổng hợp hoàn toàn bằng code, không cần file nhạc ngoài):
+- **Nhạc ngũ cung** pad + pluck, cường độ tăng cao trào 2 cảnh cuối.
+- **SFX theo cảnh**: nước ao/giếng (noise lọc thấp vỗ nhịp), chim hót (chirp),
+  chuông gió (cảnh thần tiên), trống hội (cảnh hội), chuông điểm đoạn cuối.
+- **Ducking**: nhạc+SFX giảm 62% khi có thoại (envelope từ sóng thoại).
+- **Chuẩn hóa**: mean ≈ -19dB, peak dưới -1,3dB (Tấm Cám v2 đo mean -19,0dB,
+  max -2,7dB). Thoại nhân vật khuếch đại 1,25x, người kể 1,12x.
+
+Xuất hình: **1920x1080, 30fps, libx264 crf 21** — render PIL từng frame
+~7 phút cho phim 84s, file ~35,8 MB (nặng do 1080p + hạt bay + stop-motion).
+Muốn nhẹ/nhanh: hạ `W,H` xuống 1280x720 (layout/phụ đề đang tính theo
+1920x1080 nên phải co giãn các hằng số layout tương ứng) hoặc nén lại crf cao
+hơn sau render.
+
+### 6. QC bắt buộc trước khi giao
+
+1. `ffprobe`: duration/resolution/fps/codec đúng dự kiến.
+2. Trích frame thẻ mở đầu + giữa mỗi cảnh, **tự xem từng frame**: lớp giấy
+   tách sạch, không mảng trắng thô, mặt không bị tiền cảnh/phụ đề che, phụ đề
+   không tràn, không chữ rác trong ảnh AI, không frame trắng.
+3. **Đo chuyển động**: diff 2 frame cách nhau ~0,85s trong một cảnh — phải có
+   tỉ lệ pixel thay đổi rõ (Tấm Cám cảnh 4: 59,6%), chứng minh không phải
+   ảnh tĩnh.
+4. `ffmpeg volumedetect`: mean khoảng -18 đến -20dB, max dưới -1dB; kiểm từng
+   file voice có tiếng (make_voices đã assert duration > 0,8s, mean > -45dB).
+5. Cảnh hội/đông chi tiết: soi riêng mặt nhân vật chính có nổi rõ không;
+   chưa rõ thì hạ bão hòa tiền cảnh thêm hoặc thu nhỏ lớp tiền cảnh.
+
+## Pitfalls (đã trả giá thật)
+
+- **Flow mặc định chế độ Video** → quên chuyển Hình ảnh là sinh video tốn
+  credit. Test 1 ảnh trước cả loạt.
+- **URL ảnh Flow trùng lặp** → tải trùng ảnh cũ mà không biết. Kiểm MD5 đủ
+  số ảnh khác nhau trước khi tách nền.
+- **Trắng bao kín tiền cảnh che cả cảnh** (đèn lồng cảnh hội): flood-fill từ
+  biên không xóa được vì mảng trắng bị bao kín hoàn toàn → bắt buộc bước
+  `clean_white.py` chọn lọc.
+- **Chạy clean_white lên nhân vật áo trắng** → thủng áo. Chỉ chạy file đã soi.
+- **Cảnh hội quá đông/rực** → mặt nhân vật chìm. Hạ bão hòa tiền cảnh 68% +
+  alpha 92% (`sway_fg_top` tự làm), vẫn đông thì giảm kích thước lớp tiền cảnh.
+- **edge-tts rate/pitch thiếu dấu** (`"0%"`) → lỗi. Luôn `"+0%"`/`"+0Hz"`.
+  Lần gọi đầu có thể timeout mạng — script tự retry 4 lần.
+- **File 1080p nặng** (35,8 MB/84s): hạt bay + stop-motion ăn bitrate. Đăng
+  mạng xã hội thì nén thêm; giữ bản gốc 1080p làm master.
+- **Ảnh NV chứa sẵn bậc thang/cổng** (Flow tự thêm bối cảnh vào lớp nhân vật)
+  → lớp NV trông như mảnh diorama. Chấp nhận được nếu không che mặt; muốn
+  sạch thì prompt nhấn "full body characters only, no stairs, no gate".
+- Tên file Flow có dấu phẩy/space → xử lý bằng Python glob, đừng vòng for bash.
+- Extension sinh ảnh hàng loạt chỉ chạy khi tab Flow ACTIVE (skill cũ).
+
+## Giới hạn nói thẳng
+
+- Nhân vật mảnh giấy nguyên khối: không cử động tay/miệng/mắt riêng.
+- Hai nhân vật cùng giới tính dùng chung một giọng nền edge-tts, chỉ khác
+  pitch/rate.
+- Chất lượng phụ thuộc ảnh Flow: khóa nhân vật bằng mô tả lặp nguyên văn chỉ
+  giữ được trang phục/tóc, khuôn mặt vẫn có thể lệch nhẹ giữa các cảnh.
+
+## File trong skill
+
+- `scripts/cut_boundary.py` — tách nền flood-fill từ biên.
+- `scripts/clean_white.py` — xóa mảng trắng bao kín lớn >1.800px (chọn lọc).
+- `scripts/make_voices.py` — giọng riêng từng nhân vật + kiểm từng đoạn.
+- `scripts/render_v2.py` — render PIL 1920x1080 + nhạc/SFX/ducking/phụ đề.
+- `examples/scenario-tam-cam.txt` — kịch bản + prompts 6 cảnh Tấm Cám.
+- `examples/voices-tam-cam.json` — mẫu cấu hình giọng (rút gọn 2 đoạn).
+- `examples/timeline-tam-cam.json` — timeline thật của phim Tấm Cám v2.
+
+Không có `audio_only.py`: bản đó chỉ là `render_v2.py` cắt bỏ phần render
+frame để dựng lại audio — trùng lặp, không đóng gói. Muốn dựng lại audio,
+chạy lại `render_v2.py` (audio sinh trước frame, ghi `v2/audio_v2.wav`).
