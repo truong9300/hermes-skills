@@ -1,6 +1,6 @@
 ---
 name: giay-cat-paper-cut-video
-description: Làm video giấy cắt 2.5D parallax — bản gốc ffmpeg zoompan một giọng kể, bản cải tiến v2 giọng riêng từng nhân vật, chuyển động giấy treo, phụ đề thẻ giấy, SFX/nhạc cao trào, render PIL 1920x1080.
+description: Làm video giấy cắt 2.5D parallax — bản gốc ffmpeg zoompan một giọng kể, bản cải tiến v2 giọng riêng từng nhân vật, chuyển động giấy treo, phụ đề thẻ giấy, SFX/nhạc cao trào, render PIL 1920x1080, kèm luật thoại bình dân viết lời không giống AI.
 ---
 
 # Video giấy cắt (paper-cut) 2.5D parallax — pipeline đã kiểm chứng
@@ -270,6 +270,121 @@ hơn sau render.
   pitch/rate.
 - Chất lượng phụ thuộc ảnh Flow: khóa nhân vật bằng mô tả lặp nguyên văn chỉ
   giữ được trang phục/tóc, khuôn mặt vẫn có thể lệch nhẹ giữa các cảnh.
+
+## Luật thoại bình dân — viết lời không giống AI (nghiên cứu format Hiên Nhà 199x, 2026-12-13)
+
+Nguồn nghiên cứu: video "Cây Khế Chắn Long Mạch & Cái Kết Nghẹn Lòng" của kênh
+Hiên Nhà 199x (https://youtu.be/UkPtqiWF4Io), dài 20:26, kiểm tra 2026-12-13,
+khoảng 405 nghìn lượt xem sau 9 ngày; phân tích phụ đề tự động khoảng 2.850
+từ, ~140 từ/phút, 78 lượt đổi người nói, cộng frame trích 8 mốc. Đây là phân
+tích format để học cách viết, **không sao chép kịch bản của kênh**.
+
+### Cấu trúc format kể chuyện
+
+1. **Mở đầu bằng câu thoại độc nhất của nhân vật xấu** ngay những giây đầu:
+   không giới thiệu nhân vật, không lời dẫn — một câu nói phũ ném thẳng vào
+   khán giả, gây tò mò "sao lại nói thế?".
+2. **Quay ngược thời gian:** lời dẫn ngắn đặt mốc (xóm, năm) và nói rõ câu
+   nói ấy bắt nguồn từ "mấy ngày trước đó". Khán giả xem để chờ câu độc lặp
+   lại trong ngữ cảnh đầy đủ — đó là **điểm bùng nổ** cảm xúc của phim.
+3. **Giới thiệu nhân vật bằng chi tiết đời sống, không bằng tính từ:** hoàn
+   cảnh kể qua vật cụ thể (tiền tuất, quả trứng gà luộc, vạch đo chiều cao
+   khắc trên thân cây). Mỗi nhân vật có một "vật neo" lặp lại suốt phim
+   (cây khế, xưởng xát gạo, võng đay; với Tấm Cám: giỏ tép, cá bống, giày
+   thêu, quả thị).
+4. **Thoại gánh câu chuyện, lời dẫn chỉ nối cảnh:** lời dẫn xuất hiện ở đầu
+   cảnh để nhảy thời gian/địa điểm, phần còn lại nhân vật tự nói.
+5. **Khoảng lặng hình ảnh 10-25 giây giữa các nhịp:** cảnh làng, insert cận
+   cảnh tay/chân/vật (tay bốc gạo, dép tổ ong, rổ khế) — nhạc và tiếng động
+   làng quê lấp đầy, không thoại liên tục. Với phim ngắn giấy cắt, rút xuống
+   5-10 giây/cảnh insert (giỏ tép, giày thêu, quả thị).
+6. **Kết ấm bằng sinh hoạt nhỏ, không giảng đạo:** hối hận thể hiện bằng hành
+   động (mắc võng, hái khế, mời nước chè), bài học nhân quả để kết quả tự
+   nói. Lời kêu gọi đăng ký kênh để cuối, giọng nhẹ.
+
+### Bảy luật thoại
+
+Đếm trên phụ đề video nghiên cứu: "bác" 42 lần, "cháu" 29, "bà" 26, "anh"
+21, "con" 21, "chú" 16; tiểu từ "ơi" 12, "đấy" 15, "ạ" 10, "nhé/nhá", "hả",
+"thôi" rải khắp. Từ đó:
+
+1. **Xưng hô theo vai vế làng trong mọi câu** (bác/cháu/bà/anh/chú/con) —
+   dấu hiệu mạnh nhất. Gần như không gọi tên riêng, không đại từ trung tính.
+   AI viết "ông ấy nói với anh ta", người làng nói "bác nói cháu nghe này".
+2. **Cảm xúc đi qua vật cụ thể.** Thương cháu = cho quả trứng gà bảo mẹ
+   luộc; nhớ người đã khuất = vạch đo chiều cao trên thân cây; tham = nhắc
+   tiền nằm mốc trong rương. **Cấm tính từ trừu tượng** kiểu "rất yêu
+   thương", "tham lam ích kỷ", "vô cùng đau khổ" — thay bằng việc tay chân
+   và đồ vật nhìn thấy được.
+3. **Tiểu từ cuối câu + câu cụt:** ơi, ạ, đấy, nhé, nhá, hả, à, thôi; câu
+   ngắt giữa chừng, lặp lại, tự sửa. Viết theo cụm hơi thở 5-10 từ, nghỉ,
+   cụm tiếp — TTS đọc mới tự nhiên, không đều đều như đọc văn.
+4. **Thành ngữ/khẩu ngữ dân gian dùng thưa:** tối đa 1 câu cửa miệng mỗi
+   cảnh (kiểu ăn cháo đá bát, phí của trời, cạch mặt). Dày quá thành sáo,
+   thưa mới thật.
+5. **Người xấu tính lợi ích thành tiếng, người tốt nói việc nhỏ.** Nhân vật
+   phản diện tính toán tiền bạc thành lời, không tự nhận mình xấu; nhân vật
+   tốt ít triết lý, chỉ nhường nhịn và làm. Bài học không ai đọc lên.
+6. **Con số và mốc cụ thể:** năm, số tiền, số ngày, cân gạo, chỉ vàng. Chi
+   tiết đo đếm được làm chuyện có thật; tránh "nhiều năm trước", "một số
+   tiền lớn".
+7. **Lời dẫn ngắn, giọng kể chuyện làng:** người kể chỉ nối cảnh, thỉnh
+   thoảng một câu nhận xét mộc, không tóm tắt cảm xúc thay khán giả.
+
+### Bảng xưng hô gợi ý theo quan hệ
+
+| Quan hệ | Người dưới gọi / xưng | Người trên gọi / xưng |
+|---|---|---|
+| Ông bà — cháu | ông/bà — cháu/con | cháu/con — ông/bà |
+| Bác/chú/cô/dì — cháu | bác/chú/cô/dì — cháu | cháu — bác/chú/cô/dì |
+| Anh/chị — em | anh/chị — em | em — anh/chị |
+| Cha mẹ — con | bố/mẹ (u, thầy tùy vùng) — con | con — bố/mẹ |
+| Mẹ kế — con chồng | mẹ/dì — con (gượng, xa cách khi ác) | con/Tấm (gọi tên, sai bảo) — mẹ/dì tự xưng "tao" lúc độc |
+| Vợ chồng quê xưa | mình/anh — em; lúc giận gọi tên | mình/em — anh |
+| Vua — dân | bệ hạ/hoàng thượng — con/dân (cổ tích: "con" cho gần) | con/ngươi — ta |
+| Thần tiên/Bụt — người | ông/Bụt — con | con — ông/ta (mộc, gần gũi) |
+| Hàng xóm ngang vai | bác/anh/chị + tên — em/cháu tùy tuổi | gọi vai vế, tránh "bạn/tôi" |
+
+Danh sách tiểu từ rải cuối câu: **ơi, ạ, đấy, nhé, nhá, hả, à, thôi, chứ,
+nào, đi, rồi, mà, cơ, vậy, thế**. Mỗi câu thoại tối đa 1-2 tiểu từ; câu nào
+cũng có là thành diễn.
+
+### Ví dụ đối chiếu — viết lại thoại Tấm Cám
+
+- Cám (đanh, tính toán): "Chị Tấm ơi, đầu chị lấm hết rồi kìa. Hụp xuống gội
+  cho sạch đi, về nhà mẹ lại mắng cho bây giờ."
+- Tấm (khóc, câu cụt): "Giỏ của chị đâu rồi? Em lấy hết tép của chị à... Chị
+  mò từ sáng tới giờ, mới được có ngần ấy thôi mà."
+- Ông Bụt (mộc, việc cụ thể): "Nín đi con. Trong giỏ còn con cá bống đấy.
+  Đem về thả xuống giếng, trưa nào cũng mang cơm ra cho nó ăn. Đừng nói với
+  ai, nghe chưa?"
+- Tấm bên giếng: "Bống ơi, lên ăn cơm này. Cơm vàng cơm bạc nhà ta, chớ ăn
+  cơm hẩm cháo hoa nhà người."
+- Người kể nối cảnh hội: "Đêm ấy làng mở hội. Tấm được áo đẹp, được giày
+  thêu, đi qua cầu thì rơi mất một chiếc lúc nào không biết."
+- Vua (ngắn, thật): "Giày của ai đây? ... Chân ai đi vừa chiếc giày này, ta
+  rước về làm vợ."
+- Mẹ kế (sững sờ, khẩu ngữ): "Ơ hay... Con Tấm đấy à? Sao nó lại ở đây?"
+
+Câu văn viết phải tránh (bản v2 từng dùng): "Mời nàng về cung cùng ta",
+"vô tình đánh rơi một chiếc giày thêu", "ngỡ ngàng nhìn theo" — thay bằng
+lời nói miệng, xưng hô rõ vai, vật cụ thể.
+
+### Checklist tự kiểm trước khi thu giọng
+
+- [ ] Mỗi câu thoại đã có xưng hô theo vai vế chưa? Còn câu nào gọi tên
+      riêng/đại từ trung tính không cần thiết?
+- [ ] Mỗi cảnh có ít nhất một vật cụ thể (giỏ, giày, quả thị, bát cơm) để
+      cảm xúc bám vào chưa?
+- [ ] Tiểu từ cuối câu có rải đều mà không dày quá 1-2/câu?
+- [ ] Còn tính từ trừu tượng nào ("rất yêu thương", "tham lam", "đau khổ")
+      chưa thay bằng hành động/vật?
+- [ ] Thành ngữ có quá 1 câu/cảnh không?
+- [ ] Có con số/mốc cụ thể (ngày, cân, tiền, năm) ở chỗ cần thật chưa?
+- [ ] Câu nào dài quá một hơi thở (hơn ~12 từ không ngắt) thì cắt cụm.
+- [ ] Lời dẫn có đang tóm tắt cảm xúc thay khán giả không? Cắt bớt.
+- [ ] Đọc to lên: nghe như người làng nói chuyện, hay như văn viết? Câu nào
+      "văn" thì viết lại bằng lời miệng.
 
 ## File trong skill
 
